@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>WWT Interview Template</title>
+    <style>
+        body { font-family: sans-serif; max-width: 500px; margin: 50px auto; padding: 20px; }
+        input, button { padding: 8px; font-size: 16px; margin: 5px 0; }
+        ul { padding-left: 20px; }
+    </style>
+</head>
+<body>
+
+    <h2>WWT Interview Sandbox</h2>
+    
+    <input type="text" id="itemName" placeholder="Enter item name...">
+    <button id="addBtn">Add Item</button>
+
+    <h3>Saved Items:</h3>
+    <ul id="itemList"></ul>
+
+    <script>
+        // Try localhost first. If it fails, change this string to "http://127.0.0"
+        const API_URL = "http://localhost:8000/api/items";
+        console.log("Frontend script loaded. Targeting API at:", API_URL);
+
+        // Fetch data from backend and show it on screen
+        async function loadItems() {
+            try {
+                const response = await fetch(API_URL);
+                const data = await response.json();
+                const list = document.getElementById("itemList");
+                list.innerHTML = ""; 
+                data.forEach(item => {
+                    const li = document.createElement("li");
+                    li.textContent = item.name;
+                    list.appendChild(li);
+                });
+            } catch (err) {
+                console.error("Error loading items from backend:", err);
+            }
+        }
+
+        // Send new data to backend
+        async function addItem() {
+            console.log("Add Item button was clicked!");
+            const input = document.getElementById("itemName");
+            if (!input.value) {
+                console.log("Input box is empty. Stopping.");
+                return;
+            }
+
+            try {
+                console.log("Sending data to backend:", input.value);
+                await fetch(API_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ name: input.value })
+                });
+                input.value = ""; 
+                loadItems();     
+            } catch (err) {
+                console.error("Error sending item to backend:", err);
+            }
+        }
+
+        // Explicitly attach the click event to the button to prevent HTML errors
+        document.getElementById("addBtn").addEventListener("click", addItem);
+
+        // Load items automatically when page opens
+        loadItems();
+    </script>
+</body>
+</html>
