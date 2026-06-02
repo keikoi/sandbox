@@ -13,54 +13,64 @@
 
     <h2>WWT Interview Sandbox</h2>
     
-    <input type="text" id="itemName" placeholder="Enter item name...">
-    <button id="addBtn">Add Item</button>
+    <input type="text" id="consultantName" placeholder="Consultant Name">
+    <select id="role">
+        <option value="Lead">Lead</option>
+        <option value="Developer">Developer</option>
+        <option value="Analyst">Analyst</option>
+    </select>
+    <button id="addBtn">Add Allocation</button>
 
-    <h3>Saved Items:</h3>
+    <h3>Saved Allocations:</h3>
     <ul id="itemList"></ul>
 
     <script>
         // Try localhost first. If it fails, change this string to "http://127.0.0"
-        const API_URL = "http://localhost:8000/api/items";
+        const API_URL = "http://localhost:8000/api/allocations";
         console.log("Frontend script loaded. Targeting API at:", API_URL);
 
-        // Fetch data from backend and show it on screen
+        // async function loadItems to fetch data from API_URL, clear itemList, loop through data.allocations array and append item.name and item.role to the list
         async function loadItems() {
             try {
                 const response = await fetch(API_URL);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
                 const data = await response.json();
-                const list = document.getElementById("itemList");
-                list.innerHTML = ""; 
-                data.forEach(item => {
+                const itemList = document.getElementById("itemList");
+                itemList.innerHTML = "";
+                data.allocations.forEach(item => {
                     const li = document.createElement("li");
-                    li.textContent = item.name;
-                    list.appendChild(li);
+                    li.textContent = `${item.consultant_name} - ${item.role}`;
+                    itemList.appendChild(li);
                 });
             } catch (err) {
-                console.error("Error loading items from backend:", err);
+                console.error("Error fetching items from backend:", err);
             }
         }
 
-        // Send new data to backend
+        // async function named addItem to post data to API_URL, safely handes response, and calls loadItems to refresh the list
         async function addItem() {
-            console.log("Add Item button was clicked!");
-            const input = document.getElementById("itemName");
-            if (!input.value) {
-                console.log("Input box is empty. Stopping.");
+            const consultantName = document.getElementById("consultantName").value.trim();
+            const role = document.getElementById("role").value;
+            if (!consultantName) {
+                alert("Please enter a consultant name.");
                 return;
             }
-
             try {
-                console.log("Sending data to backend:", input.value);
-                await fetch(API_URL, {
+                console.log("Adding item:", { consultant_name: consultantName, role });
+                const response = await fetch(API_URL, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ name: input.value })
+                    body: JSON.stringify({ consultant_name: consultantName, role })
                 });
-                input.value = ""; 
-                loadItems();     
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                document.getElementById("consultantName").value = "";
+                loadItems();
             } catch (err) {
-                console.error("Error sending item to backend:", err);
+                console.error("Error adding item to backend:", err);
             }
         }
 
